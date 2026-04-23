@@ -1,9 +1,13 @@
-import pygame
 import logging
+
+import pygame
 
 logger = logging.getLogger(__name__)
 
 BACKGROUND_COLOR = (96, 129, 240)
+PADDLE_WIDTH = 20
+PADDLE_HEIGTH = 100
+PADDLE_SPEED = 500
 
 
 def main():
@@ -23,10 +27,11 @@ def main():
     pygame.display.set_icon(pygame.image.load("assets/logo.png"))
 
     player_pos = pygame.Vector2(
-        screen.get_width() * 0.1, screen.get_height() * 0.5 - 100
+        screen.get_width() * 0.1, screen.get_height() * 0.5 - PADDLE_HEIGTH
     )
     computer_pos = pygame.Vector2(
-        screen.get_width() - player_pos.x + 80, screen.get_height() * 0.5 - 100
+        screen.get_width() - player_pos.x + 80,
+        screen.get_height() * 0.5 - PADDLE_HEIGTH,
     )
 
     while running:
@@ -40,23 +45,36 @@ def main():
         screen.fill(BACKGROUND_COLOR)
 
         pygame.draw.rect(
-            screen, "white", (player_pos.x - 50, player_pos.y + 50, 20, 100)
+            screen,
+            "white",
+            (
+                player_pos.x - PADDLE_HEIGTH / 2,
+                player_pos.y + PADDLE_HEIGTH / 2,
+                PADDLE_WIDTH,
+                PADDLE_HEIGTH,
+            ),
         )
         pygame.draw.rect(
-            screen, "white", (computer_pos.x - 50, computer_pos.y + 50, 20, 100)
+            screen,
+            "white",
+            (
+                computer_pos.x - PADDLE_HEIGTH / 2,
+                computer_pos.y + PADDLE_HEIGTH / 2,
+                PADDLE_WIDTH,
+                PADDLE_HEIGTH,
+            ),
         )
 
         keys = pygame.key.get_pressed()
-        pos_changed = False
         if keys[pygame.K_w] or keys[pygame.K_UP]:
-            player_pos.y -= 300 * dt
-            pos_changed = True
+            player_pos.y -= PADDLE_SPEED * dt
         if keys[pygame.K_s] or keys[pygame.K_DOWN]:
-            player_pos.y += 300 * dt
-            pos_changed = True
+            player_pos.y += PADDLE_SPEED * dt
 
-        if pos_changed:
-            logger.debug(f"Player position: {player_pos}")
+        player_pos.y = max(-PADDLE_HEIGTH / 2, player_pos.y)
+        player_pos.y = min(
+            screen.get_height() - PADDLE_HEIGTH - PADDLE_HEIGTH / 2, player_pos.y
+        )
 
         # flip() the display to put your work on screen
         pygame.display.flip()
